@@ -1,6 +1,6 @@
 # MENHERING APP
 
-![MENHERING logo](docs/images/logo.png)
+![MENHERING logo](docs/images/menhering-logo.svg)
 
 **사용자 참여도에 따른 감정 변화 학습 동기부여 서비스 — 모바일 우선 PWA 팀 프론트엔드**
 

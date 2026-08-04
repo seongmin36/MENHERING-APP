@@ -193,14 +193,13 @@ Supabase 기반으로 다음 테이블을 중심으로 구성합니다. 이 중 
 
 [`#3`](https://github.com/MENHERING/menhering-app/pull/3) · [`#5`](https://github.com/MENHERING/menhering-app/pull/5) · [`#11`](https://github.com/MENHERING/menhering-app/pull/11)
 
-<!-- 📸 PR #11 본문의 공용 Section 컴포넌트 케이스별 렌더 결과 5종입니다.
-     (PR 본문 표의 2번째 열은 이슈 #8의 디자인 레퍼런스를 재사용한 것이라 여기선 뺐습니다) -->
+공용 `Section` 컴포넌트의 `shadow`(sm/md/custom) · `isBorder` 조합 5종 — 개발 전용 테스트 페이지(`app/test`)에서 케이스별로 검증했습니다. ([#11](https://github.com/MENHERING/menhering-app/pull/11))
 
-| <a href="https://github.com/MENHERING/menhering-app/pull/11"><img src="https://github.com/user-attachments/assets/5ddfbbd2-cfe0-4f73-9626-371cf2d1a94c" width="150px;" alt="Section Case 1"/></a> | <a href="https://github.com/MENHERING/menhering-app/pull/11"><img src="https://github.com/user-attachments/assets/9d6ed1a0-e2b0-48c2-9145-8f86df74e64d" width="150px;" alt="Section Case 2"/></a> | <a href="https://github.com/MENHERING/menhering-app/pull/11"><img src="https://github.com/user-attachments/assets/8cdaa3c8-d784-43fc-89bb-d5be5ed1f0bd" width="150px;" alt="Section Case 3"/></a> | <a href="https://github.com/MENHERING/menhering-app/pull/11"><img src="https://github.com/user-attachments/assets/ea35c065-fd1b-49ba-bf32-bf0d2d21b517" width="150px;" alt="Section Case 4"/></a> | <a href="https://github.com/MENHERING/menhering-app/pull/11"><img src="https://github.com/user-attachments/assets/09bf585f-ce82-492f-b92a-6087866c2d48" width="150px;" alt="Section Case 5"/></a> |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| (#11) Case 1                                                                                                                                                                                      | Case 2                                                                                                                                                                                            | Case 3                                                                                                                                                                                            | Case 4                                                                                                                                                                                            | Case 5                                                                                                                                                                                            |
-
-<sub>공용 `Section` 컴포넌트의 `shadow`(sm/md/custom) · `isBorder` 조합 5종 — 개발 전용 테스트 페이지(`app/test`)에서 케이스별로 검증</sub>
+<img src="https://github.com/user-attachments/assets/5ddfbbd2-cfe0-4f73-9626-371cf2d1a94c" width="420" alt="Section Case 1"/>
+<img src="https://github.com/user-attachments/assets/9d6ed1a0-e2b0-48c2-9145-8f86df74e64d" width="420" alt="Section Case 2"/>
+<img src="https://github.com/user-attachments/assets/8cdaa3c8-d784-43fc-89bb-d5be5ed1f0bd" width="420" alt="Section Case 3"/>
+<img src="https://github.com/user-attachments/assets/ea35c065-fd1b-49ba-bf32-bf0d2d21b517" width="420" alt="Section Case 4"/>
+<img src="https://github.com/user-attachments/assets/09bf585f-ce82-492f-b92a-6087866c2d48" width="420" alt="Section Case 5"/>
 
 팀 개발의 기초 공사에 해당하는 파트입니다. 4명이 각자 브랜치로 작업하는 구조에서 **"컨벤션 문서는 있는데 아무도 안 지키는 상태"** 를 만들지 않는 것이 목표였습니다. 문서와 툴링을 같이 세팅해 규칙을 사람이 아니라 도구가 강제하도록 만들었습니다.
 
@@ -363,84 +362,19 @@ export async function GET() {
 
 ---
 
-### proxy.ts — 세션 기반 라우트 보호
-
-> `Supabase SSR` `Next.js 16 proxy` `Route Guard`
-
-[`#49`](https://github.com/MENHERING/menhering-app/pull/49) · [`#78`](https://github.com/MENHERING/menhering-app/pull/78)
-
-<!-- 📸 PR #78(supabase auth 로그아웃 처리) 본문 캡처 2장입니다. 여기도 원래 이미지 자리가 없었는데,
-     이 섹션이 다루는 '세션 쿠키'가 실제로 붙고 떨어지는 걸 보여주는 자료라 붙였습니다. -->
-
-| <a href="https://github.com/MENHERING/menhering-app/pull/78"><img src="https://github.com/user-attachments/assets/895aba5d-2e5f-44f4-894c-ba58f1b750a3" width="330px;" alt="로그인 시 세션 쿠키 저장"/></a> | <a href="https://github.com/MENHERING/menhering-app/pull/78"><img src="https://github.com/user-attachments/assets/a5ff5d9c-8656-4197-b5e0-596347b93c79" width="330px;" alt="로그아웃 시 세션 쿠키 제거"/></a> |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| (#78) 로그인 시 세션 쿠키 저장                                                                                                                                                                              | (#78) 로그아웃 시 세션 쿠키 제거                                                                                                                                                                              |
-
-Next.js 16부터 기존 `middleware.ts`가 `src/proxy.ts`로 대체됐습니다. 세션 쿠키 갱신은 `lib/supabase/middleware.ts`의 `updateSession()`에 두고, `proxy.ts`는 **"통과시킬지 로그인으로 보낼지"** 판단만 하도록 역할을 나눴습니다.
-
-**리다이렉트 시에도 쿠키를 옵션째 넘기기**
-
-```ts
-// 리다이렉트 응답에도 갱신된 세션 쿠키를 넘긴다.
-// path·sameSite·secure 등이 빠지면 쿠키가 의도와 다르게 설정되므로 옵션째로 옮긴다.
-function withSessionCookies(from: NextResponse, to: NextResponse) {
-  from.cookies.getAll().forEach((cookie) => to.cookies.set(cookie));
-  return to;
-}
-```
-
-**삽질 — 일시적 Supabase 장애가 로그인 유저를 로그아웃시킨다**
-
-`getUser()`가 네트워크 오류로 실패하면 `user`는 `null`입니다. 이걸 그대로 "미인증"으로 처리하면, Supabase에 순간적으로 도달하지 못한 것만으로 **멀쩡히 로그인한 유저가 `/login`으로 튕겨나가고 진행 중이던 Server Action이 깨집니다.**
-
-"인증 실패"와 "인증 확인 실패"를 구분해야 한다는 결론에 도달했습니다.
-
-```ts
-const { supabaseResponse, user, authCheckFailed } = await updateSession(request);
-
-// authCheckFailed(네트워크 오류로 인증 확인 자체가 실패)면 로그인으로 튕기지 않고 통과시킨다.
-// 실제 데이터 접근은 RLS가 보호하므로 통과시켜도 안전하다.
-if (!user && !authCheckFailed && !isPublicPath(pathname)) {
-  const loginUrl = new URL('/login', request.nextUrl.origin);
-  // 로그인 후 원래 가려던 경로로 되돌려보내기 위해 보관 (쿼리스트링까지 함께)
-  loginUrl.searchParams.set('next', `${pathname}${request.nextUrl.search}`);
-  return withSessionCookies(supabaseResponse, NextResponse.redirect(loginUrl));
-}
-```
-
-통과시켜도 안전한 근거는 **RLS**입니다. 프록시는 UX를 위한 1차 가드일 뿐이고, 실제 데이터 보호는 DB가 담당하므로 여기서 관대해져도 보안 구멍이 생기지 않습니다.
-
-**삽질 — Live2D 에셋이 매 요청마다 세션 확인에 막힌다**
-
-`matcher`를 좁히지 않으면 정적 파일 요청 하나하나에 `getUser()`(네트워크 왕복)가 붙습니다. Live2D 모델은 `model3.json` · `moc3` · 텍스처를 여러 개 동시에 로드하므로 체감 지연이 컸습니다.
-
-```ts
-export const config = {
-  // 정적 자산은 세션 갱신·가드가 불필요하므로 제외한다.
-  matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|live2d/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|json|moc3|moc|woff2?|ttf|otf|mp3|wav|m4a)$).*)',
-  ],
-};
-```
-
-> **교훈** — 라우트 가드는 "막는 것"보다 **"언제 막지 말아야 하는가"** 를 정의하는 게 더 어렵다. 네트워크 실패를 인증 실패와 같이 취급하면 장애가 로그아웃으로 증폭된다.
-
----
-
 ### 마이페이지 — 퍼블리싱부터 실데이터 연동까지
 
 > `TanStack Query` `Zod` `Motion` `KST 날짜 유틸`
 
 [`#34`](https://github.com/MENHERING/menhering-app/pull/34) · [`#45`](https://github.com/MENHERING/menhering-app/pull/45) · [`#83`](https://github.com/MENHERING/menhering-app/pull/83) · [`#107`](https://github.com/MENHERING/menhering-app/pull/107)
 
-<!-- 📸 아래 4칸 중 3칸은 PR #34 / #45 본문에서 가져온 실제 첨부입니다.
-     '설정 화면' 옆 로그아웃은 이미지가 아니라 <video>(PR #45 본문)라 태그가 다릅니다.
-     실 API 연동(#83) 시점의 학습 통계 차트 단독 스크린샷은 PR에 없어서,
-     퍼블리싱 당시 마이페이지 하단(통계·친구 섹션) 캡처로 대체했습니다. 교체 원하시면 주세요. -->
+| <img src="https://github.com/user-attachments/assets/f0f8f0db-5b46-4362-a508-b04454bfded2" width="260" alt="마이페이지 메인"/> | <img src="https://github.com/user-attachments/assets/68bda0a4-b316-422e-b5f4-302f2ae93af7" width="260" alt="학습 통계·친구 섹션"/> | <img src="https://github.com/user-attachments/assets/e7e9d81a-866d-44d6-a944-92290f327a86" width="260" alt="설정 화면"/> |
+| :----------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------: |
+|                          마이페이지 메인 ([#34](https://github.com/MENHERING/menhering-app/pull/34))                           |                         학습 통계 · 친구 섹션 ([#34](https://github.com/MENHERING/menhering-app/pull/34))                          |                          설정 화면 ([#45](https://github.com/MENHERING/menhering-app/pull/45))                           |
 
-| <a href="https://github.com/MENHERING/menhering-app/pull/34"><img src="https://github.com/user-attachments/assets/f0f8f0db-5b46-4362-a508-b04454bfded2" width="160px;" alt="마이페이지 메인"/></a> | <a href="https://github.com/MENHERING/menhering-app/pull/34"><img src="https://github.com/user-attachments/assets/68bda0a4-b316-422e-b5f4-302f2ae93af7" width="160px;" alt="학습 통계·친구 섹션"/></a> | <a href="https://github.com/MENHERING/menhering-app/pull/45"><img src="https://github.com/user-attachments/assets/e7e9d81a-866d-44d6-a944-92290f327a86" width="160px;" alt="설정 화면"/></a> | <video src="https://github.com/user-attachments/assets/bc1c6387-2c54-4992-b9d4-58ea1381c57a" width="160" controls></video> |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| (#34) 마이페이지 메인                                                                                                                                                                              | (#34) 학습 통계 · 친구 섹션                                                                                                                                                                            | (#45) 설정 화면                                                                                                                                                                              | (#45) 로그아웃 바텀시트                                                                                                    |
+**로그아웃 바텀시트** — 드래그로 닫기 제스처 ([#45](https://github.com/MENHERING/menhering-app/pull/45))
+
+https://github.com/user-attachments/assets/bc1c6387-2c54-4992-b9d4-58ea1381c57a
 
 프로필 · 학습 통계 차트 · 설정 · 친구 진입 · 로그아웃까지 마이페이지 전체를 설계·구현했습니다. mock 기반 퍼블리싱(#34, #45) → 실 API 연동(#83) → QA 리팩토링(#107) 순으로 3단계에 걸쳐 완성했습니다.
 
@@ -468,27 +402,6 @@ name: userRow.success ? userRow.data.nickname : DEFAULT_NAME,
 
 `moodValue`도 DB 값을 그대로 믿지 않고 `Number.isFinite` 가드 + `0~100` 클램프를 거칩니다. 서버가 내려주는 값이라도 화면을 깨뜨릴 수 있는 값은 경계에서 막는다는 원칙입니다.
 
-**삽질 — 주간 차트에 막대가 거의 안 보인다**
-
-요일별 학습량 차트를 **요일별 평균**으로 집계했는데, 실제 화면에서 막대가 바닥에 붙어 거의 보이지 않았습니다.
-
-차트 스케일은 `0~100` 고정인데, 개발 중 실데이터가 하루 1~2세션 수준이라 평균을 내면 값이 한 자릿수로 뭉개졌습니다. 스케일을 동적으로 바꾸는 방법도 검토했지만, 그러면 **"데이터가 적을 때 오히려 막대가 커 보이는"** 반대 방향의 왜곡이 생깁니다.
-
-```ts
-// 요일별 correct_count 합계. 평균으로 나누면 실데이터가 적은 지금 같은 상황에서 값이 0 근처로
-// 뭉개져 차트(0~100 고정 스케일)에 막대가 거의 안 보이게 된다 — 합계 그대로 쓴다.
-function buildWeekdayChart(rows): ChartBarData[] {
-  const sums = new Map<string, number>();
-  for (const row of rows) {
-    const label = getKstWeekdayLabel(new Date(row.created_at));
-    sums.set(label, (sums.get(label) ?? 0) + (row.correct_count ?? 0));
-  }
-  return WEEKDAY_OUTPUT_ORDER.map((label) => ({ label, value: sums.get(label) ?? 0 }));
-}
-```
-
-같은 맥락에서 **일별/주별 토글도 제거**했습니다. 데이터가 충분히 쌓이지 않은 상태에서 두 축을 제공하면 둘 다 빈약해 보이기만 해서, 단일 chart 구조로 통합하는 게 낫다고 판단했습니다.
-
 **KST 유틸 — 서버 타임존에 의존하지 않기**
 
 "오늘"과 "이번 주 월요일"의 기준이 서버 타임존에 따라 달라지면 스트릭과 차트가 어긋납니다. `Date`의 로컬 타임존 메서드를 쓰지 않고, UTC 밀리초에 KST 오프셋을 직접 더해 계산했습니다.
@@ -504,22 +417,6 @@ export function getKstDayStart(reference: Date = new Date()): Date {
 }
 ```
 
-**AvatarRing — quiz에서 common으로 승격**
-
-학습 결과 화면의 아바타 링(`QuizAvatarRing`)과 마이페이지 프로필의 원형 테두리가 사실상 같은 것을 다르게 만들고 있었습니다. `components/common/AvatarRing`으로 옮기고 `imageSrc`/`imageAlt`를 옵셔널 prop으로 추가해 양쪽에서 재사용하도록 통합했습니다. 마이페이지 프로필은 정적 그라데이션 테두리를 이 컴포넌트로 교체하면서, 링의 진행률 arc가 **실제 기분 수치(`moodValue`)** 로 채워지게 됐습니다.
-
-**QA 리팩토링 — LCP와 접근성**
-
-<!-- 📸 이미지/영상 필요 (선택): 차트 fill-up 애니메이션 GIF 또는 영상
-     영상은 아래처럼 URL만 한 줄로 두면 GitHub이 자동으로 플레이어를 렌더링합니다.
-     https://github.com/user-attachments/assets/여기에-영상-ID -->
-
-- **차트 애니메이션** — `motion.div`로 막대별 순차 딜레이 fill-up 적용
-- **`prefers-reduced-motion` 반영** — 기기의 '동작 줄이기' 설정 시 애니메이션 생략
-- **LCP 최적화** — `AvatarRing`의 fill 이미지에 `sizes`를 추가하고 `priority`를 **prop으로 새로 받게** 했습니다. 중요한 건 이걸 아무 데나 켜지 않은 것입니다. 다른 사용처는 `useHero`라 이 `Image` 브랜치를 타지 않거나 모달/테스트 페이지라, **실제로 LCP에 잡히는 마이페이지 `ProfileSection`에만** 적용했습니다.
-
-> **교훈** — `priority`는 "중요한 이미지에 붙이는 것"이 아니라 **"LCP 후보에만 붙이는 것"** 이다. 남발하면 프리로드가 경쟁해서 오히려 느려진다.
-
 ---
 
 ### 오답노트 — 목록 · 다시 풀기 · 복습 보상
@@ -528,14 +425,19 @@ export function getKstDayStart(reference: Date = new Date()): Date {
 
 [`#40`](https://github.com/MENHERING/menhering-app/pull/40) · [`#73`](https://github.com/MENHERING/menhering-app/pull/73) · [`#85`](https://github.com/MENHERING/menhering-app/pull/85) · [`#107`](https://github.com/MENHERING/menhering-app/pull/107)
 
-<!-- 📸 PR #34 / #40 / #73 첨부에서 가져왔습니다.
-     '다시 풀기 → 정답 즉시 공개 → 결과 화면'은 PR #40 본문의 영상 하나에 전부 담겨 있어서
-     스틸 3장 대신 영상 1개로 합쳤습니다. 3·4번째 칸은 #73의 API 연동 검증 캡처입니다.
-     복습 보상(#85) 결과 화면 스틸이 따로 필요하면 주세요. -->
+<img src="https://github.com/user-attachments/assets/b5cf991c-b8de-4054-8e37-2f1368350eb9" width="280" alt="오답노트 목록"/>
 
-| <a href="https://github.com/MENHERING/menhering-app/pull/34"><img src="https://github.com/user-attachments/assets/b5cf991c-b8de-4054-8e37-2f1368350eb9" width="160px;" alt="오답노트 목록"/></a> | <video src="https://github.com/user-attachments/assets/ffc8be57-fc89-46f3-987d-ceb194a12a83" width="160" controls></video> | <a href="https://github.com/MENHERING/menhering-app/pull/73"><img src="https://github.com/user-attachments/assets/3c3a05d8-a8a1-4451-b788-dc7fa1df4f79" width="220px;" alt="오답노트 목록 API 응답"/></a> | <a href="https://github.com/MENHERING/menhering-app/pull/73"><img src="https://github.com/user-attachments/assets/e18c3a0a-62bb-480f-8195-83a531aa8a0d" width="220px;" alt="DevTools 네트워크 확인"/></a> |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| (#34) 오답노트 목록                                                                                                                                                                              | (#40) 다시 풀기 → 정답 공개 → 결과                                                                                         | (#73) 목록 API 응답                                                                                                                                                                                       | (#73) DevTools 검증                                                                                                                                                                                       |
+<sub>오답노트 목록 — 과목·복습 상태 필터, 하단 일괄 풀이 ([#34](https://github.com/MENHERING/menhering-app/pull/34))</sub>
+
+**다시 풀기 → 정답 즉시 공개 → 결과 화면** ([#40](https://github.com/MENHERING/menhering-app/pull/40))
+
+https://github.com/user-attachments/assets/ffc8be57-fc89-46f3-987d-ceb194a12a83
+
+**API 연동 검증** ([#73](https://github.com/MENHERING/menhering-app/pull/73))
+
+| <img src="https://github.com/user-attachments/assets/3c3a05d8-a8a1-4451-b788-dc7fa1df4f79" width="440" alt="오답노트 목록 API 응답"/> | <img src="https://github.com/user-attachments/assets/e18c3a0a-62bb-480f-8195-83a531aa8a0d" width="440" alt="DevTools 네트워크 확인"/> |
+| :-----------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------: |
+|                                                             목록 API 응답                                                             |                                                           DevTools 네트워크                                                           |
 
 틀린 문제를 자동으로 기록하고, 배치로 다시 풀어 복습 보상(XP · 기분 · 스트릭)을 받는 전체 플로우를 구현했습니다. 컴포넌트 16개 · Route Handler 2개 · 훅 4개 · 마이그레이션 1개 규모입니다.
 
@@ -643,17 +545,16 @@ if (error) {
 
 ### 친구 추가 — RLS 결함 발견과 TOCTOU 경합 차단
 
-> `Supabase RLS` `SECURITY DEFINER RPC` `유니크 인덱스` `커스텀 SQLSTATE`
+> `Supabase RLS` `SECURITY DEFINER RPC` `유니크 인덱스` `TOCTOU`
 
 [`#100`](https://github.com/MENHERING/menhering-app/pull/100)
 
-<!-- 📸 PR #100(API 연동)에는 첨부가 하나도 없습니다. 아래 1장은 퍼블리싱 PR #45 본문 캡처입니다.
-     ⚠️ 실데이터 연동 후 화면(검색 결과 / 받은 요청 배지)은 캡처가 어디에도 없어서 자리를 비워 뒀습니다.
-     아래 두 칸 src="" 에 URL만 넣어주시면 됩니다. -->
+<!-- 📸 PR #100(API 연동)에는 첨부가 하나도 없어, 아래 1장은 퍼블리싱 PR #45 본문 캡처입니다.
+     실데이터 연동 후 화면(검색 결과 / 받은 요청 배지) 캡처가 생기면 여기 아래에 추가하면 됩니다. -->
 
-| <a href="https://github.com/MENHERING/menhering-app/pull/45"><img src="https://github.com/user-attachments/assets/6b1e064e-21a3-41cc-b33c-e2325b14e50b" width="200px;" alt="친구 추가 화면"/></a> | <a href="https://github.com/MENHERING/menhering-app/pull/100"><img src="" width="200px;" alt="사용자 검색"/></a> | <a href="https://github.com/MENHERING/menhering-app/pull/100"><img src="" width="200px;" alt="받은 요청"/></a> |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| (#45) 친구 추가 · 내 친구 코드                                                                                                                                                                    | (#100) 닉네임/코드 검색                                                                                          | (#100) 받은 요청 · 배지 연동                                                                                   |
+<img src="https://github.com/user-attachments/assets/6b1e064e-21a3-41cc-b33c-e2325b14e50b" width="280" alt="친구 추가 화면"/>
+
+<sub>친구 추가 — 내 친구 코드 복사, 닉네임/코드 검색, 받은 요청 수락·거절 ([#45](https://github.com/MENHERING/menhering-app/pull/45))</sub>
 
 단일 PR 기준 가장 큰 작업입니다(`+1,065 / −105`, 마이그레이션 389줄). **컬럼은 이미 설계돼 있는데 아무도 채우지 않고 있던 상태**에서 시작해, RLS 재정의 · RPC 5종 · 트리거 · 백필까지 DB 레이어를 통째로 세웠습니다.
 
@@ -737,46 +638,6 @@ end if;
 
 `do nothing`이 아니라 `do update ... where status = '거절'`인 이유는 **거절당한 뒤 다시 요청하는 경우를 허용**하기 위해서입니다. 이때 `user_id`/`friend_id`를 `excluded` 값으로 덮어써 방향까지 이번 발신자 기준으로 맞춥니다. 반대로 이미 '대기중'이거나 '수락'이면 `where`절이 막아 아무것도 반환되지 않고, 그 `not found`가 곧 충돌 신호가 됩니다.
 
-**RPC 5종과 SQLSTATE 규약**
-
-| 함수                                 | 역할                                                       |
-| ------------------------------------ | ---------------------------------------------------------- |
-| `get_my_friend_code()`               | 내 친구 코드 조회                                          |
-| `search_friend_candidates(keyword)`  | 닉네임/코드 검색 + **관계 상태를 서버가 확정해 함께 반환** |
-| `send_friend_request(target_id)`     | 요청 생성 (위 유니크 인덱스로 경합 차단)                   |
-| `respond_friend_request(id, action)` | 수락/거절 — `WHERE status='대기중'`으로 이중 처리 차단     |
-| `get_pending_friend_requests()`      | 받은 요청 목록 (배지 카운트 + 카드 리스트 겸용)            |
-
-`search_friend_candidates`가 관계 상태(`NONE` / `PENDING_SENT` / `PENDING_RECEIVED` / `FRIEND`)를 **서버에서 계산해 내려주는** 이유는, 클라이언트가 직접 계산하면 다른 요청의 성공/실패 타이밍에 따라 버튼 상태가 실제 관계와 어긋나기 때문입니다.
-
-에러는 던져진 메시지를 신뢰하지 않고 **SQLSTATE 코드로 매핑**했습니다. 원인 메시지가 바뀌어도 사용자에게 노출되는 문구는 Route가 통제합니다.
-
-```ts
-const SEND_ERROR_MAP: Record<string, { status: number; message: string }> = {
-  '22023': { status: 400, message: '자신에게는 친구 요청을 보낼 수 없습니다.' },
-  PT409: { status: 409, message: '이미 친구이거나 대기 중인 요청이 있습니다.' },
-};
-```
-
-**`anon`에게도 EXECUTE를 부여한 이유** — 미인증 시 RPC는 `errcode 28000`으로 raise하고, Route가 이를 401로 매핑해 `privateFetch`가 `/login`으로 보냅니다. 그런데 `anon`이 **함수 진입 자체를 못 하면** `42501 permission denied`가 나와 이 매핑이 비껴가고, 리다이렉트가 조용히 깨집니다. 함수 본체 첫 줄에서 바로 raise하므로 anon이 실제 데이터에 도달하는 일은 없습니다.
-
-**friend_code — 전부 null이던 컬럼 채우기**
-
-`users.friend_code`는 스키마에 있었지만 **채우는 주체가 아무 데도 없어 전원 null**이었습니다. `avatar_status` 자동 생성과 같은 이유로 트리거를 택했습니다 — 가입 경로가 여러 개여도 "모든 유저는 friend_code를 정확히 하나 갖는다"는 불변식이 깨지지 않습니다.
-
-```sql
--- 형식은 4자-4자(예: 7F3K-Q9XZ). 헷갈리는 0/O, 1/I/L은 알파벳에서 빼서
--- 사람이 직접 불러주거나 타이핑해도 헷갈리지 않게 했다.
-create trigger trg_users_set_friend_code before insert or update on public.users
-  for each row execute function public.set_friend_code();
-```
-
-기존 유저는 멱등 UPDATE로 백필하고, 백필 도중 코드가 겹칠 가능성은 유니크 인덱스로 최종 차단했습니다 — 겹치면 **마이그레이션이 조용히 성공하는 대신 에러로 드러납니다.**
-
-**레벨은 저장하지 않고 계산한다**
-
-친구 카드에 `Lv.N`을 표시해야 했는데, 컬럼으로 저장하면 XP가 갱신되는 모든 지점에서 레벨도 같이 갱신해야 하고 하나만 빠뜨려도 화면 레벨이 실제 XP와 어긋납니다. `calc_character_level(xp)` 함수 하나로 통일해 정합성 버그를 원천 차단했습니다.
-
 > **교훈** — RLS는 "켜져 있다"가 아니라 **"무엇을 허용하는가"** 로 봐야 한다. `with_check` 없는 UPDATE 정책처럼, 켜져 있어도 의도와 다르게 열려 있는 경우가 있다. 그리고 대시보드로 만든 정책은 마이그레이션 파일에 남지 않아 아무도 리뷰하지 않는다.
 
 ---
@@ -787,13 +648,8 @@ create trigger trg_users_set_friend_code before insert or update on public.users
 
 [`#93`](https://github.com/MENHERING/menhering-app/pull/93)
 
-<!-- ⚠️ PR #93에는 첨부가 하나도 없어서 3칸 모두 비어 있습니다. 유일하게 캡처가 필요한 섹션입니다.
-     📸 필요 (2~3장): 홈 화면 추가(설치) 프롬프트 / 설치 후 standalone 실행 / 오프라인 폴백 페이지
-     src="" 안에만 URL 넣어주시면 됩니다. -->
-
-| <a href="https://github.com/MENHERING/menhering-app/pull/93"><img src="" width="200px;" alt="설치 프롬프트"/></a> | <a href="https://github.com/MENHERING/menhering-app/pull/93"><img src="" width="200px;" alt="standalone 실행"/></a> | <a href="https://github.com/MENHERING/menhering-app/pull/93"><img src="" width="200px;" alt="오프라인 폴백"/></a> |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| (#93) 홈 화면에 추가                                                                                              | (#93) 설치 후 실행                                                                                                  | (#93) 오프라인 폴백                                                                                               |
+<!-- 📸 PR #93에는 첨부가 없어 캡처가 없습니다. 나중에 찍으면 여기에 3장 넣으면 됩니다:
+     홈 화면 추가(설치) 프롬프트 / 설치 후 standalone 실행 / 오프라인 폴백 페이지 -->
 
 모바일 우선 학습 앱이라 설치형 경험이 필요했습니다. 이 작업은 **삽질 4연타**였고, 각각이 하나의 커밋으로 남아 있습니다.
 
@@ -854,10 +710,10 @@ const PUBLIC_PREFIXES = ['/auth', '/api/health', '/serwist'];
 | 원칙                                      | 적용 사례                                                                                                |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | **동시성은 DB로 내린다**                  | 복습 보상(`WHERE` + `ROW_COUNT`), 친구 요청(방향 무관 유니크 인덱스), 요청 수락(`WHERE status='대기중'`) |
-| **검증 지점은 하나만 둔다**               | 검색어 최소 길이는 Zod 스키마에서만(DB 함수는 중복 검증 안 함), 레벨은 계산 함수 하나로만                |
-| **DB 값도 경계에서 검증한다**             | `moodValue` 클램프, `friend_code`를 `as` 대신 Zod로 런타임 검증                                          |
-| **부분 실패를 전체 실패로 만들지 않는다** | 마이페이지 4개 소스 개별 `safeParse` + 폴백, proxy의 `authCheckFailed` 통과                              |
-| **한계는 숨기지 말고 주석으로 남긴다**    | 복습 보상 재획득 가능 케이스, friend_code 백필의 스냅샷 한계와 근거                                      |
+| **검증 지점은 하나만 둔다**               | 응답 포맷은 `toSuccessResult`/`toErrorResult` 하나로, 쿼리 키는 `queryKeys` 팩토리로만                   |
+| **DB 값도 경계에서 검증한다**             | `moodValue` 클램프, 오답 기록 시 서버에서 정답 인덱스를 역산해 재검증                                    |
+| **부분 실패를 전체 실패로 만들지 않는다** | 마이페이지 4개 소스를 개별 `safeParse` + 폴백 처리                                                       |
+| **한계는 숨기지 말고 주석으로 남긴다**    | 복습 보상 재획득 가능 케이스를 막지 않은 이유를 마이그레이션에 명시                                      |
 
 </div>
 
@@ -891,19 +747,23 @@ MENHERING은 4인 프론트엔드 팀 프로젝트입니다. 위 기록은 그�
 
 <!--
   ┌──────────────────────────────────────────────────────────────────────────┐
-  │  📸 이미지 현황 — PR·이슈 전수 조사로 수집                                │
-  │     출처: github.com/MENHERING/menhering-app (이 저장소는 포크라 PR 없음) │
+  │  📌 이 문서의 원칙 — git blame으로 확인한 "내가 쓴 코드"만 남긴다          │
   │                                                                          │
-  │  ⬜ 비어 있는 자리 (5개) — 해당 PR·이슈에 첨부가 아예 없음                 │
-  │   · 친구 추가   2 — 닉네임/코드 검색 결과 / 받은 요청 배지   (#100)       │
-  │   · PWA         3 — 설치 프롬프트 / standalone / 오프라인 폴백 (#93)      │
-  │   · (선택) 마이페이지 QA — 차트 fill-up 애니메이션 GIF/영상               │
+  │   proxy.ts(4/67줄) · supabase/middleware.ts(0/74) · AvatarRing(9/123)은   │
+  │   대부분 팀원 코드라 관련 서술을 전부 삭제했습니다.                         │
+  │   새 내용을 추가할 땐 아래로 저자부터 확인하세요:                           │
+  │     git blame --line-porcelain <파일> | grep '^author ' | sort | uniq -c   │
   │                                                                          │
-  │  💡 캡처를 채우려면                                                       │
-  │   - 모바일 우선 앱이므로 Chrome DevTools 디바이스 모드(390x844) 권장       │
+  │  📸 캡처가 없는 자리 (PR에 첨부가 아예 없었음)                             │
+  │   · 친구 추가 — 닉네임/코드 검색 결과, 받은 요청 배지 (#100)               │
+  │   · PWA — 설치 프롬프트 / standalone 실행 / 오프라인 폴백 (#93)            │
+  │                                                                          │
+  │  💡 캡처를 추가할 때                                                       │
+  │   - 모바일 우선 앱이므로 Chrome DevTools 디바이스 모드(390x844) 권장        │
   │   - GitHub 이슈/PR 입력창에 드래그 → 생성되는                              │
-  │     https://github.com/user-attachments/assets/... URL을 src=""에 넣기    │
-  │   - 표 안 이미지는 width="200px"(3칸) 기준으로 맞춰뒀습니다                │
-  │   - 영상은 <img>가 아니라 <video src="..." controls></video> 로 넣습니다   │
+  │     https://github.com/user-attachments/assets/... URL 사용                │
+  │   - 세로 스크린샷은 한 줄에 3장까지, width="260" 기준                       │
+  │   - 가로 캡처는 한 줄에 2장까지, width="440" 기준                           │
+  │   - 영상은 <img>/<video> 없이 URL만 한 줄로 두면 플레이어로 렌더링됨        │
   └──────────────────────────────────────────────────────────────────────────┘
 -->

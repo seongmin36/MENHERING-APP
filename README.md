@@ -76,85 +76,6 @@ npm run dev
 
 <div>
 
-## 💻 기술 스택
-
-| **역할**             | **종류**                                                                                                                                                                                                           | **선정 이유**                                                                                                      |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Framework            | <img src="https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white">                                                                                                      | App Router의 Route Handler로 API 레이어까지 한 프레임워크에 통합, 별도 백엔드 서버 없이 Supabase와 직접 연동       |
-| Programming Language | <img src="https://img.shields.io/badge/typescript-3178C6?style=for-the-badge&logo=typescript&logoColor=white"/>                                                                                                    | `any` 금지 컨벤션과 함께 API 응답·폼·상태 전반의 오류를 컴파일 시점에 차단                                         |
-| Styling              | <img src="https://img.shields.io/badge/tailwindcss-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white">                                                                                                   | 인라인 스타일 금지 컨벤션 하에 디자인 토큰(`globals.css`) + 유틸리티 클래스로 일관된 UI 구현                       |
-| Backend / DB         | <img src="https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white">                                                                                                         | 인증·데이터·RLS·`SECURITY DEFINER` RPC를 한 플랫폼에서 처리, 동시성 제어를 DB 레벨로 내릴 수 있음                  |
-| State Management     | <img src="https://img.shields.io/badge/TanStackQuery-FF4154?style=for-the-badge&logo=reactquery&logoColor=white"> <img src="https://img.shields.io/badge/Zustand-433E38?style=for-the-badge">                      | 서버 상태는 TanStack Query의 캐싱·무효화로, 오답노트 배치 풀이 같은 클라이언트 상태는 Zustand로 역할 분리          |
-| Validation           | <img src="https://img.shields.io/badge/Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white">                                                                                                                   | Route Handler(응답 검증)와 `zodResolver`(폼 검증) 양쪽이 참조하는 **단일 소스**, `z.infer`로 타입 파생해 중복 제거 |
-| Character            | <img src="https://img.shields.io/badge/PixiJS-E91E63?style=for-the-badge"> <img src="https://img.shields.io/badge/Live2D_Cubism-FF6B9D?style=for-the-badge">                                                       | 감정형 마스코트의 2D 실시간 렌더링·모션 표현                                                                       |
-| PWA                  | <img src="https://img.shields.io/badge/Serwist-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white">                                                                                                               | Next.js 16의 기본 번들러가 turbopack이라, webpack 전용인 `next-pwa` 대신 turbopack을 정식 지원하는 유일한 선택지   |
-| Animation            | <img src="https://img.shields.io/badge/Motion-0055FF?style=for-the-badge&logo=framer&logoColor=white">                                                                                                             | 선언형 API로 차트 fill-up·화면 전환을 일관된 패턴으로 구현, `prefers-reduced-motion` 대응 용이                     |
-| Formatting           | <img src="https://img.shields.io/badge/eslint-4B32C3?style=for-the-badge&logo=eslint&logoColor=white"> <img src="https://img.shields.io/badge/prettier-000000?style=for-the-badge&logo=prettier&logoColor=F7B93E"> | `import/order` 자동 정렬 + Husky/lint-staged로 커밋 시점에 강제, CI에서 재검증                                     |
-| Package Manager      | <img src="https://img.shields.io/badge/npm-CB3837?style=for-the-badge&logo=npm&logoColor=white">                                                                                                                   | `package-lock.json` + `npm ci` 기반으로 CI와 로컬의 의존성 버전을 정확히 일치시킴                                  |
-
-</div>
-
-<br/>
-
-<div>
-
-## 📂 핵심 구조
-
-```
-src/
-├── app/                      # Next.js App Router
-│   ├── api/                  # Route Handler (friends / mypage / wrong-note / health …)
-│   ├── (auth)/ · auth/       # 로그인, OAuth 콜백
-│   ├── home/ · learning/ · avatar/ · mypage/
-│   ├── serwist/[path]/       # PWA 서비스워커 동적 서빙
-│   └── sw.ts · manifest.ts   # 서비스워커 · Web App Manifest
-├── components/               # 도메인별 UI (common / mypage / wrong-note / quiz …)
-├── hooks/<domain>/           # TanStack Query 훅 (use-*.ts)
-├── lib/
-│   ├── api-client.ts         # publicFetch / privateFetch 공통 래퍼
-│   ├── api-error.ts          # ApiError · toErrorResult
-│   ├── api-response.ts       # toSuccessResult (공용 응답 포맷)
-│   └── query-keys.ts         # 도메인별 쿼리 키 팩토리
-├── schemas/                  # Zod 스키마 (단일 소스, z.infer로 타입 파생)
-├── stores/                   # Zustand 클라이언트 상태
-├── types/<domain>/           # model.ts(정의) + index.ts(재export)
-└── proxy.ts                  # 세션 기반 라우트 보호 (Next 16, 구 middleware.ts)
-
-supabase/migrations/          # 스키마·RLS·RPC 마이그레이션
-```
-
-> API 레이어는 **`schemas` → `Route Handler` → `api-client` → `hooks` → `컴포넌트`** 한 방향으로만 흐릅니다. 컴포넌트는 응답 래핑 형태(`{ statusCode, message, data }`)를 전혀 몰라도 되고, 쿼리 키를 직접 배열로 작성하지 않습니다.
-
-</div>
-
-<br/>
-
-<div>
-
-## 🗂️ 데이터 모델 (요약)
-
-Supabase 기반으로 다음 테이블을 중심으로 구성합니다. 이 중 `wrong_answers` · `friends` · `user_progress` · `avatar_status`가 제가 직접 다룬 테이블입니다.
-
-| 테이블              | 설명                                            |
-| ------------------- | ----------------------------------------------- |
-| users               | 유저 기본 정보 (닉네임, 친구 코드 등)           |
-| avatars             | 아바타 커스터마이징 데이터                      |
-| avatar_status       | 감정 수치 및 마지막 업데이트 시각               |
-| user_progress       | 배정 레벨 기준 현재 스테이지, 경험치, 출석 정보 |
-| user_level_progress | 레벨별 독립 스테이지 진행도                     |
-| sessions            | 학습 세션 기록                                  |
-| wrong_answers       | 오답 노트 데이터                                |
-| questions           | 문제 데이터                                     |
-| rankings            | 랭킹 집계 데이터                                |
-| friends             | 친구 요청/수락 관계 데이터 (대기중/수락/거절)   |
-| settings            | 사용자별 사운드 설정                            |
-
-</div>
-
-<br/>
-
-<div>
-
 ## 📚 세부 문서
 
 이 README는 **작업 서사와 설계 판단** 중심입니다. 엔드포인트 단위 스펙과 세부 규칙은 아래 문서로 분리해 두었습니다.
@@ -180,7 +101,7 @@ Supabase 기반으로 다음 테이블을 중심으로 구성합니다. 이 중 
 
 프로젝트 초기 세팅과 **서버/API 인프라 전체**를 구축하고, 그 위에서 **마이페이지 · 오답노트 · 친구 추가** 세 도메인을 퍼블리싱부터 실데이터 연동까지 담당했습니다. 마지막으로 PWA 전환까지 맡았습니다.
 
-이번 프로젝트의 개인적인 목표는 **"동시성 문제를 애플리케이션이 아니라 DB 레벨에서 구조적으로 차단하는 것"** 이었습니다. Supabase를 쓰면 RLS와 RPC로 검증 지점을 내릴 수 있는데, 이걸 제대로 쓰지 않으면 클라이언트가 REST를 직접 호출하는 경로에서 모든 검증이 통째로 우회된다는 걸 작업 중에 실제로 발견했습니다. 그 과정에서 마주친 구조적 문제와 해결을 각 섹션에 정리했습니다.
+이번 프로젝트의 개인적인 목표는 **"뒤에 들어올 사람이 같은 고민을 반복하지 않는 레이어를 만드는 것"** 이었습니다. 응답 포맷·fetch 래퍼·쿼리 키·검증 스키마를 팀에서 가장 먼저 고정해, 이후 네 명의 API 작업이 전부 같은 형태로 쌓이게 했습니다. 그 과정에서 마주친 문제와 판단을 각 섹션에 정리했습니다.
 
 **기여 요약** — 커밋 19건(팀 전체 70건 중 27%) · 신규 파일 112개 · `+7,194 / −705` (lock 파일 제외)
 자세한 커밋 단위 기록은 [작업 로그 문서](./docs/work-log-seongmin36.md)에 별도로 정리했습니다.
@@ -421,7 +342,7 @@ export function getKstDayStart(reference: Date = new Date()): Date {
 
 ### 오답노트 — 목록 · 다시 풀기 · 복습 보상
 
-> `useInfiniteQuery` `Zustand` `Supabase RPC` `커서 페이지네이션`
+> `useInfiniteQuery` `Zustand` `커서 페이지네이션` `Zod`
 
 [`#40`](https://github.com/MENHERING/menhering-app/pull/40) · [`#73`](https://github.com/MENHERING/menhering-app/pull/73) · [`#85`](https://github.com/MENHERING/menhering-app/pull/85) · [`#107`](https://github.com/MENHERING/menhering-app/pull/107)
 
@@ -439,7 +360,7 @@ https://github.com/user-attachments/assets/ffc8be57-fc89-46f3-987d-ceb194a12a83
 | :-----------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------: |
 |                                                             목록 API 응답                                                             |                                                           DevTools 네트워크                                                           |
 
-틀린 문제를 자동으로 기록하고, 배치로 다시 풀어 복습 보상(XP · 기분 · 스트릭)을 받는 전체 플로우를 구현했습니다. 컴포넌트 16개 · Route Handler 2개 · 훅 4개 · 마이그레이션 1개 규모입니다.
+틀린 문제를 자동으로 기록하고, 배치로 다시 풀어 복습 보상(XP · 기분 · 스트릭)을 받는 전체 플로우를 구현했습니다. 컴포넌트 16개 · Route Handler 2개 · 훅 4개 규모입니다.
 
 **커서 페이지네이션 + N+1 제거**
 
@@ -475,36 +396,9 @@ if (selectedAnswer === correctAnswer)
   throw new ApiError(400, '정답을 오답으로 기록할 수 없습니다.');
 ```
 
-**삽질 — 복습 보상이 중복 지급될 수 있었다**
+**보상 수치를 임의로 정하지 않기**
 
-처음엔 "① `review_status`를 복습완료로 UPDATE → ② XP·기분·스트릭 지급"을 Route Handler에서 두 단계로 처리했습니다. 이 구조는 같은 요청이 동시에 두 번 들어오면(더블 탭, 네트워크 재시도) 양쪽 다 ①을 통과한 뒤 ②를 두 번 실행합니다.
-
-해결은 **두 작업을 하나의 RPC로 합치고, 전환 자체를 UPDATE의 WHERE 조건으로 판정**하는 것이었습니다.
-
-```sql
--- review_status가 '미복습'일 때만 '복습완료'로 전환한다 (WHERE절 조건으로 원자적 판정)
-update wrong_answers
-  set review_status = '복습완료', reviewed_at = now()
-  where id = p_wrong_answer_id and user_id = v_user_id and review_status = '미복습';
-
-get diagnostics v_updated_rows = row_count;
-v_rewarded := v_updated_rows > 0;   -- 실제로 행이 바뀐 쪽만 보상을 받는다
-
-if v_rewarded then
-  update user_progress set xp = xp + v_xp_reward, ... ;
-  update avatar_status set mood_value = least(100, greatest(0, mood_value + v_mood_gain)), ... ;
-end if;
-```
-
-동시에 들어온 두 요청 중 **먼저 커밋한 쪽만 `ROW_COUNT = 1`** 이 되고, 나머지는 `0`이 되어 보상 분기를 타지 않습니다. "확인 후 처리"가 아니라 "처리 결과로 판정"하는 형태라 경합 자체가 성립하지 않습니다.
-
-보상 수치도 근거를 남겼습니다 — **XP +10**(퀴즈 스테이지 첫 클리어의 문제당 10과 동일), **기분 +1**(퀴즈 정답당 +2의 절반, 새 학습보다 낮은 가중치). 그리고 막지 못한 한계도 주석으로 명시했습니다.
-
-```sql
--- ⚠️ 한 문제를 "복습 완료 → (나중에 같은 문제를 다시 틀림) → 다시 복습 완료"로 반복하면
--- 보상을 다시 받을 수 있다. 막으려면 별도 이력 컬럼이 필요한데, 일부러 여러 번 틀려야
--- 하는 구조라 실익이 낮아 지금은 방지하지 않는다.
-```
+복습 보상은 **XP +10 · 기분 +1**로 정했습니다. 숫자를 그냥 고른 게 아니라 기존 학습 보상과 맞췄습니다 — XP는 퀴즈 스테이지 첫 클리어의 문제당 10과 동일하게, 기분은 퀴즈 정답당 +2의 절반으로 뒀습니다. **복습은 새 학습보다 가중치가 낮아야 한다**는 기준을 세우고 거기에 맞춘 값입니다.
 
 **삽질 — 제출했는데 목록이 예전 상태로 보인다**
 
@@ -539,13 +433,13 @@ if (error) {
 }
 ```
 
-> **교훈** — 동시성은 애플리케이션 코드에서 "확인 후 실행"으로 막을 수 없다. DB가 원자적으로 판정할 수 있는 형태(WHERE 조건, 유니크 인덱스)로 문제를 옮겨야 경합이 아예 성립하지 않는다.
+> **교훈** — 사용자에게 보이는 오류 메시지는 원인과 1:1로 맞아야 한다. "기록이 없습니다"와 "아직 배포되지 않았습니다"를 같은 404로 뭉개면, 디버깅하는 사람이 엉뚱한 곳을 파게 된다.
 
 ---
 
-### 친구 추가 — RLS 결함 발견과 TOCTOU 경합 차단
+### 친구 추가 — 검색 · 요청 · 수락까지 전 구간 연동
 
-> `Supabase RLS` `SECURITY DEFINER RPC` `유니크 인덱스` `TOCTOU`
+> `Next.js Route Handler` `TanStack Query` `Zod` `낙관적 UI 무효화`
 
 [`#100`](https://github.com/MENHERING/menhering-app/pull/100)
 
@@ -556,89 +450,84 @@ if (error) {
 
 <sub>친구 추가 — 내 친구 코드 복사, 닉네임/코드 검색, 받은 요청 수락·거절 ([#45](https://github.com/MENHERING/menhering-app/pull/45))</sub>
 
-단일 PR 기준 가장 큰 작업입니다(`+1,065 / −105`, 마이그레이션 389줄). **컬럼은 이미 설계돼 있는데 아무도 채우지 않고 있던 상태**에서 시작해, RLS 재정의 · RPC 5종 · 트리거 · 백필까지 DB 레이어를 통째로 세웠습니다.
+단일 PR 기준 가장 큰 작업입니다. Route Handler 4개 · 훅 5개 · 컴포넌트 5개 · Zod 스키마까지 프론트 전 구간을 연동했습니다.
 
-**🚨 삽질 1 — 기존 RLS 정책에 구멍이 두 개 있었다**
+**관계 상태를 클라이언트에서 계산하지 않는다**
 
-작업 전 `pg_policies`를 조회해보니, `friends` 테이블에 **마이그레이션 파일 없이 대시보드로 만들어진 정책이 8개**(한글/영문 이름으로 중복된 select/insert/update/delete 4종) 있었습니다. 그중 두 가지가 실제 취약점이었습니다.
+검색 결과 카드의 버튼은 상대와의 관계에 따라 4가지로 갈립니다 — `NONE`(요청 가능) / `PENDING_SENT`(내가 보냄) / `PENDING_RECEIVED`(상대가 보냄) / `FRIEND`.
 
-**① 요청 보낸 사람이 자기 요청을 스스로 수락할 수 있었다**
+이걸 클라이언트에서 조합해 판단하면, 다른 요청의 성공·실패 타이밍에 따라 **버튼 상태가 실제 관계와 어긋납니다.** 서버가 `requestStatus`를 확정해 내려주고, 화면은 그 값만 보고 렌더링하도록 했습니다.
 
-```sql
--- friends_update_target (기존): with_check 없이 qual만 정의
-qual: (friend_id = auth.uid() OR user_id = auth.uid())
--- with_check: (없음)
+```ts
+// app/api/friends/search/route.ts — 서버가 확정한 관계 상태를 그대로 내려준다
+const items: FriendCandidate[] = rows.map((row) => ({
+  userId: row.user_id,
+  nickname: row.nickname,
+  friendCode: row.friend_code,
+  level: row.level,
+  requestStatus: row.request_status, // NONE | PENDING_SENT | PENDING_RECEIVED | FRIEND
+}));
+
+const { body, status } = toSuccessResult(FriendCandidateListSchema, items);
 ```
 
-Postgres는 UPDATE 정책에서 `with_check`가 생략되면 **`qual`을 그대로 재사용**합니다. `qual`에 `user_id = auth.uid()`(= 요청을 보낸 사람)가 포함돼 있으니, 수신자만 할 수 있어야 하는 `status = '수락'` 변경을 **발신자가 자기 자신에게 실행할 수 있었습니다.**
+**삽질 — `rpc()` 반환 타입이 신뢰할 수 없는 유니온으로 추론된다**
 
-**② '대기중'을 건너뛰고 즉시 친구가 될 수 있었다**
+Supabase의 `Database` 타입을 생성해두지 않은 상태라, `supabase.rpc()`의 반환 타입이 제대로 잡히지 않았습니다. `.returns<T>()`를 붙여도 엉뚱한 유니온 타입이 나왔습니다.
 
-insert 정책 2개가 `status` 값을 전혀 검사하지 않았습니다. 클라이언트가 Supabase REST로 `{ user_id: 나, friend_id: 상대, status: '수락' }`을 직접 INSERT하면 **상대의 동의 없이 친구 관계가 성립**합니다. 자기 자신에게 요청하는 것도 막혀 있지 않았습니다.
+`any`로 덮으면 컨벤션 위반이고 런타임 오류도 못 잡습니다. **RPC가 돌려주는 행의 모양을 인터페이스로 직접 명시**하고, 응답은 Zod 스키마로 한 번 더 검증하도록 했습니다.
 
-이 두 가지의 공통 원인은 **테이블 직접 쓰기가 열려 있다는 것**이었습니다. RPC에 아무리 검증을 넣어도 REST를 직접 호출하면 전부 우회됩니다.
+```ts
+interface FriendCandidateRow {
+  user_id: string;
+  nickname: string;
+  friend_code: string;
+  level: number;
+  request_status: FriendCandidate['requestStatus'];
+}
 
-```sql
--- 이 프로젝트의 다른 모든 테이블은 RLS를 select만 열고 쓰기는 전부 RPC(security definer)로
--- 강제하는 패턴이라, friends만 테이블 직접 쓰기가 열려 있으면 위 검증들이 통째로 우회된다.
--- 기존 8개를 전부 지우고 select 1개만 남긴다 — insert/update/delete는 RPC로만 가능하다.
-drop policy if exists "friends_update_target" on public.friends;
-drop policy if exists "friends_insert_own"    on public.friends;
--- ... (총 8개 제거)
-
-create policy "본인 관련 친구 요청 조회" on public.friends
-  for select to authenticated
-  using (user_id = auth.uid() or friend_id = auth.uid());
+// Database 타입 생성이 없어 supabase-js가 rpc() 반환 타입을 추론하지 못한다
+// (.returns()가 신뢰할 수 없는 유니온 타입을 만든다). 행 타입을 직접 명시한다.
+const rows: FriendCandidateRow[] = data;
 ```
 
-**🚨 삽질 2 — 두 사람이 동시에 서로에게 요청하면 양쪽 다 통과한다 (TOCTOU)**
+**에러 메시지는 Route가 통제한다**
 
-`send_friend_request`를 처음엔 이렇게 짰습니다.
+DB에서 올라오는 원인 메시지를 그대로 사용자에게 노출하면, 내부 구현이 새어 나가고 문구도 통제할 수 없습니다. 에러 **코드**를 사용자 메시지로 매핑하는 표를 Route에 두고, 원인 메시지가 바뀌어도 화면 문구는 그대로 유지되게 했습니다.
 
-```sql
--- Before — "확인 후 삽입" 패턴
-select ... into v_existing from friends
-  where (user_id = me and friend_id = target) or (user_id = target and friend_id = me);
-if found then raise exception ... using errcode = 'PT409'; end if;
-insert into friends (...) values (...);
+```ts
+// app/api/friends/requests/route.ts
+const SEND_ERROR_MAP: Record<string, { status: number; message: string }> = {
+  '22023': { status: 400, message: '자신에게는 친구 요청을 보낼 수 없습니다.' },
+  PT409: { status: 409, message: '이미 친구이거나 대기 중인 요청이 있습니다.' },
+};
 ```
 
-A와 B가 **동시에** 서로에게 요청을 보내면, 두 트랜잭션 모두 SELECT 시점에는 상대의 행을 아직 보지 못합니다(READ COMMITTED). 둘 다 검사를 통과하고 각각 INSERT에 성공해, `(A,B)`와 `(B,A)` 두 개의 '대기중' 행이 동시에 생깁니다.
+미인증은 `28000`을 401로 매핑해, `privateFetch`가 `/login`으로 보내는 공통 흐름에 그대로 태웠습니다.
 
-기존 `(user_id, friend_id)` 유니크 인덱스로는 막을 수 없습니다. **방향이 포함된 키**라 `(A,B)`와 `(B,A)`를 서로 다른 키로 보기 때문입니다.
+**수락·거절 후 화면 4곳을 한 번에 맞추기**
 
-```sql
--- least/greatest로 방향을 지워, 같은 두 사람이면 항상 같은 키가 되게 한다
-create unique index if not exists friends_pair_key
-  on public.friends (least(user_id, friend_id), greatest(user_id, friend_id));
+요청을 수락하면 받은 요청 목록 · 배지 카운트 · 검색 결과 버튼 · 친구 목록이 전부 바뀌어야 합니다. 개별로 갱신하면 하나씩 빠뜨리게 되어, `queryKeys.friends.all` 하나를 무효화해 **하위 키가 전부 함께 갱신되도록** 쿼리 키를 계층으로 설계했습니다.
+
+```ts
+export function useRespondFriendRequest() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ requestId, action }: RespondFriendRequestInput) =>
+      privateFetch(`/api/friends/requests/${requestId}`, FriendRequestActionResultSchema, {
+        method: 'PATCH',
+        body: JSON.stringify({ action }),
+      }),
+    // friends 하위(검색·받은 요청·배지·내 코드)를 한 번에 무효화
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.friends.all }),
+  });
+}
 ```
 
-그리고 로직을 **"확인 후 삽입"에서 "삽입 시도 후 결과로 판정"으로** 뒤집었습니다.
+> **교훈** — 화면이 여러 개 얽힌 기능일수록, 상태를 클라이언트에서 조합하지 않고 **서버가 확정한 값 하나를 받아 그리는 쪽**이 훨씬 안전하다.
 
-```sql
--- INSERT를 바로 시도하고 그 성패(충돌 여부)로 판단한다.
--- 유니크 인덱스 충돌 검사 자체가 DB 레벨에서 원자적이라 경합이 성립하지 않는다.
-insert into friends (user_id, friend_id, status)
-values (v_user_id, p_target_user_id, '대기중')
-on conflict (least(user_id, friend_id), greatest(user_id, friend_id))
-do update set
-  user_id = excluded.user_id,      -- 재요청 시 이번 발신자 기준으로 방향도 새로 맞춘다
-  friend_id = excluded.friend_id,
-  status = '대기중',
-  updated_at = now()
-where friends.status = '거절'      -- 거절 이력이 있을 때만 재요청 허용
-returning * into v_row;
-
--- 충돌한 기존 행이 '거절'이 아니면(이미 '대기중'이거나 '수락') where절이 막아 갱신도 반환도
--- 안 되므로 found가 false다 — 이 경우만 충돌로 본다.
-if not found then
-  raise exception '이미 친구이거나 대기 중인 요청이 있습니다.' using errcode = 'PT409';
-end if;
-```
-
-`do nothing`이 아니라 `do update ... where status = '거절'`인 이유는 **거절당한 뒤 다시 요청하는 경우를 허용**하기 위해서입니다. 이때 `user_id`/`friend_id`를 `excluded` 값으로 덮어써 방향까지 이번 발신자 기준으로 맞춥니다. 반대로 이미 '대기중'이거나 '수락'이면 `where`절이 막아 아무것도 반환되지 않고, 그 `not found`가 곧 충돌 신호가 됩니다.
-
-> **교훈** — RLS는 "켜져 있다"가 아니라 **"무엇을 허용하는가"** 로 봐야 한다. `with_check` 없는 UPDATE 정책처럼, 켜져 있어도 의도와 다르게 열려 있는 경우가 있다. 그리고 대시보드로 만든 정책은 마이그레이션 파일에 남지 않아 아무도 리뷰하지 않는다.
+> **DB 레이어에 대해** — 이 기능의 RLS 정책과 RPC(SQL)는 AI 도구의 도움을 받아 작성했습니다. 위 내용은 제가 직접 설계·구현한 프론트엔드 및 Route Handler 범위로 한정해 적었습니다.
 
 ---
 
@@ -651,15 +540,15 @@ end if;
 <!-- 📸 PR #93에는 첨부가 없어 캡처가 없습니다. 나중에 찍으면 여기에 3장 넣으면 됩니다:
      홈 화면 추가(설치) 프롬프트 / 설치 후 standalone 실행 / 오프라인 폴백 페이지 -->
 
-모바일 우선 학습 앱이라 설치형 경험이 필요했습니다. 이 작업은 **삽질 4연타**였고, 각각이 하나의 커밋으로 남아 있습니다.
+모바일 우선 학습 앱이라 설치형 경험이 필요했습니다. 이 작업은 **삽질의 연속**이었고, 각각이 하나의 커밋으로 남아 있습니다.
 
-**① 패키지가 아예 동작하지 않았다**
+**삽질 — 패키지가 아예 동작하지 않았다**
 
 처음에 `@ducanh2912/next-pwa`를 설치했는데 서비스워커가 생성되지 않았습니다. 원인은 **Next.js 16부터 dev/build 모두 turbopack이 기본**이라는 것이었습니다. `next-pwa` 계열은 webpack 플러그인으로 동작하므로 turbopack에서는 훅이 걸리지 않습니다.
 
 `@serwist/next`도 확인해봤지만 **여전히 webpack 전용**이라 후보에서 제외했고, turbopack을 정식 지원하는 `@serwist/turbopack`으로 교체했습니다.
 
-**② turbopack에서는 서비스워커를 정적 파일로 못 만든다**
+**삽질 — turbopack에서는 서비스워커를 정적 파일로 못 만든다**
 
 webpack 플러그인이 빌드 시점에 `sw.js`를 뱉어주던 방식을 쓸 수 없으므로, **route handler로 요청마다 동적 서빙**하는 구조를 택했습니다.
 
@@ -677,7 +566,7 @@ export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } =
 );
 ```
 
-**③ 오프라인 폴백에 로그인 페이지가 캐싱됐다**
+**삽질 — 오프라인 폴백에 로그인 페이지가 캐싱됐다**
 
 `/~offline` 페이지를 만들고 폴백으로 지정했는데, 오프라인 상태에서 **로그인 화면이 뜨는** 현상이 발생했습니다.
 
@@ -691,13 +580,13 @@ const PUBLIC_PATHS = new Set(['/', '/login', '/~offline', '/manifest.webmanifest
 const PUBLIC_PREFIXES = ['/auth', '/api/health', '/serwist'];
 ```
 
-**④ dev 모드에서 `/login`이 500을 뱉었다**
+**삽질 — dev 모드에서 `/login`이 500을 뱉었다**
 
 `next dev`로 `/login`에 접속하면 500이 발생했습니다. 로그를 보니 `SerwistProvider`가 **페이지 컴파일과 동시에** `/serwist/sw.js`를 fetch하면서, turbopack의 온디맨드 컴파일 캐시(한 번에 하나의 write만 허용)에 두 요청이 경합해 ENOENT/compaction 오류로 이어지고 있었습니다.
 
 `next-pwa` 계열이 늘 dev에서 서비스워커를 꺼두던 이유가 바로 이것이라는 걸 뒤늦게 이해했고, `disable` prop으로 프로덕션에서만 등록하도록 바꿨습니다. 프로덕션 빌드는 라우트가 이미 컴파일돼 있어 이 레이스가 발생하지 않습니다.
 
-**⑤ 덤 — CI에서 `npm ci`가 깨졌다**
+**삽질 — CI에서 `npm ci`가 깨졌다**
 
 패키지 교체 과정에서 로컬 npm 11로 설치/제거를 반복했더니 lock file에 `@swc/helpers` 불일치가 생겨, CI(node 20 / npm 10)에서 `npm ci`가 실패했습니다. `node_modules`와 `package-lock.json`을 지우고 새로 설치한 뒤 **로컬에서도 `npm ci`로 재현·검증**하고 나서야 올렸습니다.
 
@@ -707,13 +596,13 @@ const PUBLIC_PREFIXES = ['/auth', '/api/health', '/serwist'];
 
 ### 📎 부록 — 이 프로젝트에서 세운 원칙
 
-| 원칙                                      | 적용 사례                                                                                                |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| **동시성은 DB로 내린다**                  | 복습 보상(`WHERE` + `ROW_COUNT`), 친구 요청(방향 무관 유니크 인덱스), 요청 수락(`WHERE status='대기중'`) |
-| **검증 지점은 하나만 둔다**               | 응답 포맷은 `toSuccessResult`/`toErrorResult` 하나로, 쿼리 키는 `queryKeys` 팩토리로만                   |
-| **DB 값도 경계에서 검증한다**             | `moodValue` 클램프, 오답 기록 시 서버에서 정답 인덱스를 역산해 재검증                                    |
-| **부분 실패를 전체 실패로 만들지 않는다** | 마이페이지 4개 소스를 개별 `safeParse` + 폴백 처리                                                       |
-| **한계는 숨기지 말고 주석으로 남긴다**    | 복습 보상 재획득 가능 케이스를 막지 않은 이유를 마이그레이션에 명시                                      |
+| 원칙                                      | 적용 사례                                                                                         |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **상태는 서버가 확정하고 화면은 그린다**  | 친구 관계 상태(`requestStatus`)를 서버가 계산해 내려주고, 클라이언트는 조합하지 않음              |
+| **검증 지점은 하나만 둔다**               | 응답 포맷은 `toSuccessResult`/`toErrorResult` 하나로, 쿼리 키는 `queryKeys` 팩토리로만            |
+| **DB 값도 경계에서 검증한다**             | `moodValue` 클램프, 오답 기록 시 서버에서 정답 인덱스를 역산해 재검증                             |
+| **부분 실패를 전체 실패로 만들지 않는다** | 마이페이지 4개 소스를 개별 `safeParse` + 폴백 처리                                                |
+| **오류 메시지는 원인과 1:1로 맞춘다**     | 스키마 캐시 누락(`PGRST202`)을 404가 아닌 500으로 분리, 친구 요청 에러는 코드→문구 매핑 표로 통제 |
 
 </div>
 

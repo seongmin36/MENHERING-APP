@@ -26,6 +26,7 @@
 [인프라 레이어]  프로젝트 초기 세팅 · CI/CD · Git Hook · 공용 API 응답 포맷 · api-client · query-keys · PWA
 [도메인 레이어]  마이페이지 · 오답노트(목록/다시풀기/결과) · 친구 추가 · 로그아웃
 [DB 레이어]      오답노트 복습 보상 RPC · 친구 기능 마이그레이션(RPC 5종 + RLS 재정의 + 트리거)
+                 ※ SQL/RLS/RPC는 AI 도구 보조로 작성 — 5절 하단 참고
 [문서 레이어]    README · 컨벤션 문서 · API 명세서(오답노트/마이페이지) · .agents/api-convention
 ```
 
@@ -62,7 +63,7 @@
 6월 5주    ── 개발 환경(CI·Husky·commitlint·ESLint·Prettier) 구축
 7월 1주    ── 팀 README/컨벤션 문서 + 공용 Section 컴포넌트
 7월 2주    ── 마이페이지 / 오답노트 / 설정·친구추가 UI 퍼블리싱 (mock 기반)
-7월 3주    ── 서버 인프라(TanStack Query·api-client·Zod·proxy) → 공용 응답 포맷 → 오답노트 API
+7월 3주    ── 서버 인프라(TanStack Query·api-client·Zod) → 공용 응답 포맷 → 오답노트 API
 7월 4주    ── 마이페이지·오답노트 결과 실데이터 연동 → PWA 도입 → 친구 API(DB 마이그레이션 포함)
 7월 5주    ── QA 리팩토링(경합·애니메이션·LCP)
 ```
@@ -306,22 +307,16 @@ mutations: { retry: false }
 
 도메인별 계층 구조로, 하위 키가 상위 키를 스프레드하는 형태. 컴포넌트/훅이 배열을 직접 쓰지 못하게 강제.
 
-**④ `src/proxy.ts` — Supabase 세션 기반 라우트 보호**
+> **`proxy.ts`는 이 작업에서 제외** — 초기 세팅 시 병행 구현했으나, 같은 시점에 박시열님이 #51에서
+> 구현한 버전이 채택되어 머지된 코드에는 남지 않았습니다. 현재 `src/proxy.ts`에서 제 코드는
+> PWA 작업(#93) 때 추가한 `/~offline`·`/serwist` 공개 경로 4줄뿐입니다.
 
-Next.js 16의 `middleware.ts` → `proxy.ts` 전환 컨벤션을 따라 작성. 이후 팀 전체가 공개 경로를 여기에 등록하는 단일 지점이 됨.
-
-- `PUBLIC_PATHS`(정확히 일치) / `PUBLIC_PREFIXES`(접두사) 이원 구조
-- 비로그인 시 `/login?next=<원래 경로>`로 리다이렉트 (쿼리스트링까지 보존)
-- `withSessionCookies()` — 리다이렉트 응답에도 갱신된 세션 쿠키를 옵션째 전달 (path·sameSite·secure 유실 방지)
-- `authCheckFailed` 분기 — 네트워크 오류로 인증 확인 자체가 실패한 경우엔 로그인으로 튕기지 않고 통과 (일시적 Supabase 도달 실패가 로그인 유저를 로그아웃시키는 것 방지, 실제 데이터는 RLS가 보호)
-- `matcher`에서 정적 자산 제외 — 제외하지 않으면 Live2D 에셋(model3.json/moc3/텍스처) 요청마다 `getUser()` 네트워크 호출이 붙음
-
-**⑤ 헬스체크 + 스키마 구조**
+**④ 헬스체크 + 스키마 구조**
 
 - `app/api/health/route.ts`, `schemas/health.schema.ts`, `hooks/health/use-health-check.ts`
 - 이 3개 파일이 이후 "새 엔드포인트 추가 체크리스트"의 레퍼런스 예시가 됨
 
-**⑥ 문서화**
+**⑤ 문서화**
 
 - `.agents/api-convention/SKILLS.md` **신규 작성 (+116줄)** — 아키텍처 개요, TanStack Query Provider, api-client, query key factory, Zod 스키마, Route Handler 패턴, 새 엔드포인트 체크리스트
 - `.agents/code-style-convention/SKILLS.md`, `structure-convention/SKILLS.md`, `supabase-convention/SKILLS.md`, `.agents/README.md` 보강
@@ -466,6 +461,7 @@ supabase.auth.signOut()
 **컴포넌트 재배치**
 
 - `components/quiz/QuizAvatarRing.tsx` → **`components/common/AvatarRing.tsx`** 로 이동
+  - 컴포넌트 구현 자체는 강이슬(dew2314)님 작성(#41·#82). 이 커밋에서 한 일은 **공용 위치로의 이동과 재사용 가능하게 만든 것**
   - `imageSrc`/`imageAlt`를 옵셔널 prop으로 추가해 quiz/mypage 양쪽 재사용
   - `components/quiz/gauge-constants.ts` → `components/common/gauge-constants.ts`
   - 영향받는 5개 파일(`learning/[lessonId]/result/page.tsx`, `test/quiz/page.tsx`, `HappinessGauge.tsx`, `QuizTimeoutModal.tsx`, `constants/mood.ts`) import 경로 일괄 수정
@@ -785,7 +781,6 @@ src/schemas/api-response.schema.ts       ApiResponseSchema / ErrorResponseSchema
 src/schemas/health.schema.ts             헬스체크 스키마
 src/app/api/health/route.ts              레퍼런스 Route Handler
 src/hooks/health/use-health-check.ts     레퍼런스 훅
-src/proxy.ts                             Supabase 세션 기반 라우트 보호
 ```
 
 ### 4-2. 오답노트 도메인
@@ -899,29 +894,31 @@ docs/images/menhering-logo.svg
 
 ## 5. 해결한 주요 기술 문제 모음
 
-| #   | 문제                                                  | 원인                                                                                                                                            | 해결                                                                                                  |
-| --- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| 1   | **친구 요청 TOCTOU 경합**                             | `send_friend_request`가 SELECT로 확인 후 INSERT. 두 사람이 동시에 서로에게 요청 시 양쪽 다 통과                                                 | `least/greatest` 기반 `friends_pair_key` 유니크 인덱스 추가 → INSERT 시도 자체의 원자성으로 판정      |
-| 2   | **`friends` RLS로 검증 우회 가능**                    | `with_check` 없는 UPDATE 정책 → 요청 발신자가 자기 요청을 자기가 수락 가능. INSERT 정책이 status 미검사 → '대기중' 건너뛰고 즉시 친구 생성 가능 | 기존 정책 8개 제거, select 1개만 남기고 쓰기는 전부 `security definer` RPC로 강제                     |
-| 3   | **복습 보상 중복 지급 위험**                          | 상태 전환과 보상 지급이 분리되면 동시 요청 시 중복                                                                                              | 단일 RPC로 통합 + `UPDATE ... WHERE review_status='미복습'` + `ROW_COUNT`로 원자 판정                 |
-| 4   | **친구 요청 이중 수락/거절**                          | SELECT 후 별도 UPDATE 구조                                                                                                                      | `WHERE status='대기중'`을 UPDATE 절에 직접 삽입                                                       |
-| 5   | **Next 16 turbopack에서 PWA 미작동**                  | `ducanh2912/next-pwa`가 webpack 플러그인 전용                                                                                                   | `@serwist/turbopack` + route handler 동적 서빙 방식으로 전환                                          |
-| 6   | **dev 모드 `/login` 500 에러**                        | `SerwistProvider`의 `/serwist/sw.js` fetch와 페이지 컴파일이 turbopack 온디맨드 캐시(단일 write)에서 경합 → ENOENT                              | `disable` prop으로 프로덕션에서만 서비스워커 등록                                                     |
-| 7   | **오프라인 폴백에 로그인 페이지가 캐싱됨**            | `/~offline`이 proxy 가드에 걸려 `/login`으로 리다이렉트된 응답이 캐싱                                                                           | `proxy.ts`의 `PUBLIC_PATHS`/`PUBLIC_PREFIXES`에 `/~offline`, `/manifest.webmanifest`, `/serwist` 등록 |
-| 8   | **CI `npm ci` 실패**                                  | 로컬 npm 11로 설치/제거 반복 → lock file에 `@swc/helpers` 불일치                                                                                | lock file 재생성 후 로컬에서 `npm ci`로 재현·검증                                                     |
-| 9   | **4xx 재시도 가드가 조용히 죽어 있음**                | `ApiError`를 필드 존재 여부로 덕타이핑 → 필드명 불일치(`statusCode` vs `status`)가 타입 검사를 통과                                             | `instanceof ApiError`로 판별하도록 변경                                                               |
-| 10  | **오답노트 제출 후 목록이 옛 상태로 보임**            | 화면 전환이 `invalidateQueries`보다 먼저 완료                                                                                                   | `onSuccess`에서 무효화 Promise를 반환해 mutation settle에 포함                                        |
-| 11  | **배치 재풀이 중 뒤로가기 시 답한 문제 재노출**       | `router.push`로 히스토리 누적                                                                                                                   | `router.replace`로 전환                                                                               |
-| 12  | **일시적 Supabase 장애가 로그인 유저를 로그아웃시킴** | 인증 확인 실패를 곧바로 미인증으로 간주                                                                                                         | `authCheckFailed` 분기 추가 — 확인 실패 시 통과시키고 RLS에 위임                                      |
-| 13  | **정적 자산마다 세션 확인 네트워크 호출**             | proxy `matcher`가 모든 경로 매칭                                                                                                                | `_next/static`, `live2d/`, 이미지·폰트·오디오·`moc3` 확장자를 matcher에서 제외                        |
-| 14  | **주간 차트 막대가 거의 안 보임**                     | 평균 집계 + 0~100 고정 스케일 → 데이터가 적어 0 근처로 뭉개짐                                                                                   | 합계 집계로 변경                                                                                      |
-| 15  | **오답노트 목록 N+1 쿼리**                            | 항목마다 question 조회                                                                                                                          | `question_id` 유니크화 → `.in()` 단일 쿼리 → `Map` 조인                                               |
-| 16  | **레벨 표시가 실제 XP와 어긋날 위험**                 | 레벨을 컬럼으로 저장하면 XP 갱신 지점마다 동기화 필요                                                                                           | `calc_character_level(xp)` 계산 함수로 통일, 저장하지 않음                                            |
-| 17  | **`friend_code`가 전부 null**                         | 컬럼은 있으나 채우는 주체가 없었음                                                                                                              | 생성 트리거 + 기존 유저 백필(멱등) + 유니크 인덱스                                                    |
-| 18  | **마이그레이션 미반영 시 404로 오인**                 | RPC 부재를 "리소스 없음"으로 처리                                                                                                               | `PGRST202`/`42883`을 500 + 전용 메시지로 분기                                                         |
-| 19  | **마이페이지 아바타 LCP 지연**                        | fill 이미지에 `sizes`/`priority` 없음                                                                                                           | `sizes` 추가 + 실제 LCP 대상(`ProfileSection`)에만 `priority` 적용                                    |
+| #   | 문제                                            | 원인                                                                                                                                            | 해결                                                                                                  |
+| --- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 1   | **친구 요청 TOCTOU 경합**                       | `send_friend_request`가 SELECT로 확인 후 INSERT. 두 사람이 동시에 서로에게 요청 시 양쪽 다 통과                                                 | `least/greatest` 기반 `friends_pair_key` 유니크 인덱스 추가 → INSERT 시도 자체의 원자성으로 판정      |
+| 2   | **`friends` RLS로 검증 우회 가능**              | `with_check` 없는 UPDATE 정책 → 요청 발신자가 자기 요청을 자기가 수락 가능. INSERT 정책이 status 미검사 → '대기중' 건너뛰고 즉시 친구 생성 가능 | 기존 정책 8개 제거, select 1개만 남기고 쓰기는 전부 `security definer` RPC로 강제                     |
+| 3   | **복습 보상 중복 지급 위험**                    | 상태 전환과 보상 지급이 분리되면 동시 요청 시 중복                                                                                              | 단일 RPC로 통합 + `UPDATE ... WHERE review_status='미복습'` + `ROW_COUNT`로 원자 판정                 |
+| 4   | **친구 요청 이중 수락/거절**                    | SELECT 후 별도 UPDATE 구조                                                                                                                      | `WHERE status='대기중'`을 UPDATE 절에 직접 삽입                                                       |
+| 5   | **Next 16 turbopack에서 PWA 미작동**            | `ducanh2912/next-pwa`가 webpack 플러그인 전용                                                                                                   | `@serwist/turbopack` + route handler 동적 서빙 방식으로 전환                                          |
+| 6   | **dev 모드 `/login` 500 에러**                  | `SerwistProvider`의 `/serwist/sw.js` fetch와 페이지 컴파일이 turbopack 온디맨드 캐시(단일 write)에서 경합 → ENOENT                              | `disable` prop으로 프로덕션에서만 서비스워커 등록                                                     |
+| 7   | **오프라인 폴백에 로그인 페이지가 캐싱됨**      | `/~offline`이 proxy 가드에 걸려 `/login`으로 리다이렉트된 응답이 캐싱                                                                           | `proxy.ts`의 `PUBLIC_PATHS`/`PUBLIC_PREFIXES`에 `/~offline`, `/manifest.webmanifest`, `/serwist` 등록 |
+| 8   | **CI `npm ci` 실패**                            | 로컬 npm 11로 설치/제거 반복 → lock file에 `@swc/helpers` 불일치                                                                                | lock file 재생성 후 로컬에서 `npm ci`로 재현·검증                                                     |
+| 9   | **4xx 재시도 가드가 조용히 죽어 있음**          | `ApiError`를 필드 존재 여부로 덕타이핑 → 필드명 불일치(`statusCode` vs `status`)가 타입 검사를 통과                                             | `instanceof ApiError`로 판별하도록 변경                                                               |
+| 10  | **오답노트 제출 후 목록이 옛 상태로 보임**      | 화면 전환이 `invalidateQueries`보다 먼저 완료                                                                                                   | `onSuccess`에서 무효화 Promise를 반환해 mutation settle에 포함                                        |
+| 11  | **배치 재풀이 중 뒤로가기 시 답한 문제 재노출** | `router.push`로 히스토리 누적                                                                                                                   | `router.replace`로 전환                                                                               |
+| 12  | **주간 차트 막대가 거의 안 보임**               | 평균 집계 + 0~100 고정 스케일 → 데이터가 적어 0 근처로 뭉개짐                                                                                   | 합계 집계로 변경                                                                                      |
+| 13  | **오답노트 목록 N+1 쿼리**                      | 항목마다 question 조회                                                                                                                          | `question_id` 유니크화 → `.in()` 단일 쿼리 → `Map` 조인                                               |
+| 14  | **레벨 표시가 실제 XP와 어긋날 위험**           | 레벨을 컬럼으로 저장하면 XP 갱신 지점마다 동기화 필요                                                                                           | `calc_character_level(xp)` 계산 함수로 통일, 저장하지 않음                                            |
+| 15  | **`friend_code`가 전부 null**                   | 컬럼은 있으나 채우는 주체가 없었음                                                                                                              | 생성 트리거 + 기존 유저 백필(멱등) + 유니크 인덱스                                                    |
+| 16  | **마이그레이션 미반영 시 404로 오인**           | RPC 부재를 "리소스 없음"으로 처리                                                                                                               | `PGRST202`/`42883`을 500 + 전용 메시지로 분기                                                         |
+| 17  | **마이페이지 아바타 LCP 지연**                  | fill 이미지에 `sizes`/`priority` 없음                                                                                                           | `sizes` 추가 + 실제 LCP 대상(`ProfileSection`)에만 `priority` 적용                                    |
 
 ---
+
+> **DB(SQL) 항목에 대해** — 위 표의 1·2·3번을 포함해 이 프로젝트의 SQL(RLS 정책·RPC·트리거·마이그레이션)은
+> AI 도구의 보조를 받아 작성했습니다. 문제 정의와 검증·연동은 직접 했으나, SQL 구현 자체를 제 역량으로
+> 제시하지는 않습니다. TypeScript(Route Handler·훅·컴포넌트·스키마) 범위는 전부 직접 작성했습니다.
 
 ## 6. 코드 컨벤션 준수 기록
 
@@ -936,7 +933,7 @@ docs/images/menhering-logo.svg
 | 커밋 컨벤션 `유형: 상세설명 (#이슈번호)`     | 19건 전부 준수 + `commitlint`로 도구 강제                                                             |
 | 브랜치 → PR → squash 머지                    | 전 작업이 이슈 기반 PR로 진행 (CodeRabbit 리뷰 반영 커밋 다수)                                        |
 | `schemas/`를 단일 소스로 `z.infer` 파생      | `wrong-note`/`mypage`/`friend` 스키마 전부 해당. `types/`에 중복 정의하지 않음                        |
-| 복잡한 로직에 의도/근거 주석                 | SQL 마이그레이션, proxy, providers, mypage route 등에 결정 근거를 상세히 기록                         |
+| 복잡한 로직에 의도/근거 주석                 | SQL 마이그레이션, providers, mypage·wrong-note route 등에 결정 근거를 상세히 기록                     |
 
 ---
 

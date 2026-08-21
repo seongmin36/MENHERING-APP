@@ -62,3 +62,5 @@ Thumbs.db
 # 환경변수
 .env
 .env.local
+*storybook.log
+storybook-static

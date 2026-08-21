@@ -20,7 +20,7 @@
   --linen: #faf0e6;
   --ink: #3d3d3d;
   --brown-ink: #3d2b1f;
-  --brown-muted: #9e8070;
+  --brown-muted: #826758;
   --yellow-soft: #fff3d0;
   --green-soft: #d8f3e5;
   --blue-soft: #d2d4ee;
@@ -30,7 +30,7 @@
   --peach-surface: #fff6f2;
   --coral-highlight: #d4573d;
   --green-accent: #52c97a;
-  --coral-accent: #e8725a;
+  --coral-accent: #cc3a1c;
 
   --brown-soft: #c27a5a;
 
@@ -60,9 +60,9 @@
 
   /* 퀴즈 오답 노트 — 보기 상태 */
   --answer-wrong-soft: #ffebee;
-  --answer-wrong: #e57373;
+  --answer-wrong: #d12727;
   --answer-correct-soft: #e8f5e9;
-  --answer-correct: #4caf50;
+  --answer-correct: #357a38;
   --answer-neutral-soft: #f7f4f0;
   --answer-neutral: #555555;
 
@@ -83,23 +83,23 @@
 
   /* 과목 라벨 */
   --subject-html-surface: #fff3e0;
-  --subject-html: #e65100;
+  --subject-html: #c54600;
   --subject-css-surface: #e3f0ff;
-  --subject-css: #2979cc;
+  --subject-css: #256eba;
   --subject-js-surface: #fff8e1;
-  --subject-js: #f59e0b;
+  --subject-js: #9f6607;
   --subject-react-surface: #e0f7f4;
-  --subject-react: #00897b;
+  --subject-react: #007d70;
   --subject-typescript-surface: #e8ecfd;
   --subject-typescript: #4338ca;
   --subject-git-surface: #fde9e2;
-  --subject-git: #c2410c;
+  --subject-git: #c0400c;
   --subject-nextjs-surface: #e5e7eb;
   --subject-nextjs: #111827;
   --subject-async-surface: #f1e9fd;
   --subject-async: #7c3aed;
   --subject-browser-surface: #e6f4ea;
-  --subject-browser: #2f855a;
+  --subject-browser: #2c7b53;
   --subject-state-surface: #fce7f6;
   --subject-state: #be185d;
   --subject-form-surface: #eef2f7;

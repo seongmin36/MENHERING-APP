@@ -35,3 +35,31 @@ jobs:
 
       - name: Prettier
         run: npm run format:check
+
+  storybook:
+    name: Storybook · Interaction · A11y
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # 브라우저에서 실제로 렌더한 뒤 axe-core를 돌리므로 chromium이 필요하다
+      - name: Install Playwright chromium
+        run: npx playwright install --with-deps chromium
+
+      # 모든 story를 렌더 + play 함수 실행 + axe 검사 (preview.tsx의 a11y.test: 'error')
+      - name: Run Storybook tests
+        run: npm run test:storybook
+
+      - name: Build Storybook
+        run: npm run build-storybook

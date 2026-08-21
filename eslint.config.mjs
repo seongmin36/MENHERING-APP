@@ -1,7 +1,10 @@
+// For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
+
 import { defineConfig, globalIgnores } from 'eslint/config';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTs from 'eslint-config-next/typescript';
 import importPlugin from 'eslint-plugin-import';
+import storybook from 'eslint-plugin-storybook';
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -35,9 +38,7 @@ const eslintConfig = defineConfig([
       // default export 지양 — export function 사용
       'import/no-default-export': 'error',
     },
-  },
-
-  // Next.js App Router 파일은 default export 필수
+  }, // Next.js App Router 파일은 default export 필수
   {
     files: [
       'src/app/**/page.tsx',
@@ -52,9 +53,7 @@ const eslintConfig = defineConfig([
     rules: {
       'import/no-default-export': 'off',
     },
-  },
-
-  // 설정 파일은 default export 허용
+  }, // 설정 파일은 default export 허용
   {
     files: [
       'next.config.ts',
@@ -62,15 +61,21 @@ const eslintConfig = defineConfig([
       'tailwind.config.ts',
       'eslint.config.mjs',
       'commitlint.config.mjs',
+      'vitest.config.ts',
     ],
     rules: {
       'import/no-default-export': 'off',
     },
-  },
-
-  // Override default ignores of eslint-config-next.
+  }, // Storybook CSF는 meta를 default export로 요구한다 (스토리 자체는 named export)
+  {
+    files: ['**/*.stories.tsx', '.storybook/**/*.ts', '.storybook/**/*.tsx'],
+    rules: {
+      'import/no-default-export': 'off',
+    },
+  }, // Override default ignores of eslint-config-next.
   // public/**: 정적 에셋·vendored 런타임(예: live2dcubismcore.min.js)은 린트 대상 아님(.prettierignore와 동일 정책).
   globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'public/**']),
+  ...storybook.configs['flat/recommended'],
 ]);
 
 export default eslintConfig;

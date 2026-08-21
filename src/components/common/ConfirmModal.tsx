@@ -67,7 +67,43 @@ export function ConfirmModal({
     dialogRef.current?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !confirmLoadingRef.current) onCancelRef.current();
+      if (e.key === 'Escape' && !confirmLoadingRef.current) {
+        onCancelRef.current();
+
+        return;
+      }
+
+      // 포커스 트랩: 모달이 열려 있는 동안 Tab이 다이얼로그 밖으로 나가지 못하게 한다.
+      // 없으면 키보드 사용자가 배경 콘텐츠로 빠져 모달을 조작할 수 없게 된다.
+      if (e.key !== 'Tab') return;
+
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+
+      const focusables = dialog.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (focusables.length === 0) {
+        e.preventDefault();
+        dialog.focus();
+
+        return;
+      }
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+
+      if (e.shiftKey && (active === first || active === dialog)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!dialog.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', handleKeyDown);
 

@@ -13,8 +13,8 @@
   --primary-soft: #f4c0d1;
   --plum: #4b1528;
 
-  --coral: #e8563a;
-  --coral-dark: #d24a30;
+  --coral: #ca3418;
+  --coral-dark: #d0472d;
   --coral-soft: #fdd0c4;
 
   --linen: #faf0e6;
@@ -32,7 +32,7 @@
   --green-accent: #52c97a;
   --coral-accent: #cc3a1c;
 
-  --brown-soft: #c27a5a;
+  --brown-soft: #af6241;
 
   /* 아바타 감정 심볼(MoodSymbol) 채움색.
      `--*-soft` 토큰은 어두운 글자 뒤에 까는 연한 배경색이라 채도가 낮다 → 심볼 채움에 쓰면

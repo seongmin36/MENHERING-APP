@@ -53,11 +53,17 @@ export function Button({
     <button
       type={type}
       disabled={disabled || isLoading}
+      aria-busy={isLoading}
       className={cn(BASE, VARIANT[variant], SIZE[size], isFullWidth && 'w-full', className)}
       {...props}
     >
       {isLoading ? (
-        <Spinner />
+        // 스피너로 교체해도 버튼의 접근 가능한 이름은 유지해야 한다
+        // (교체만 하면 "저장하기" 버튼이 "로딩 중"으로만 읽힌다)
+        <>
+          <Spinner />
+          <span className="sr-only">{children}</span>
+        </>
       ) : (
         <>
           {leftIcon}

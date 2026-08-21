@@ -88,10 +88,14 @@ export const FocusMovesIntoDialog: Story = {
 
 // 모달이 열려 있는 동안 Tab 포커스가 다이얼로그를 벗어나면 안 된다 (포커스 트랩)
 //
-// a11y 검사 제외 사유: 이 스토리는 Tab을 6번 눌러 페이드인(0.15s)이 끝나기 전에 play가 종료된다.
-// 그 시점의 카드는 불투명도 약 0.6이라 흰 배경(#ffffff)이 sand와 합성된 #fcf8f3으로 측정되고,
-// axe가 토큰에 없는 색으로 대비를 오판한다. 실제 결함이 아니라 계측 타이밍 문제이며,
-// ConfirmModal의 색 대비는 애니메이션이 끝난 뒤 검사되는 나머지 8개 스토리가 커버한다.
+// a11y 검사를 이 스토리에서만 끈다: play()가 Tab 6회를 매우 빠르게 실행해 끝나는데, 그 직후
+// axe가 스캔한 시점의 배경색이 #fcf8f3처럼 globals.css에 없는 값으로 읽힌다(재실행마다 값이
+// 미세하게 다름 — 3.51 / 3.56 등). 흰 카드와 sand 배경이 합성된 것으로 추정되지만, Motion
+// 애니메이션을 완전히 꺼도(MotionGlobalConfig.skipAnimations, transition duration 0) 동일하게
+// 재현되는 것을 확인했으므로 트랜지션 지속시간 문제는 아니다. play() 종료와 axe 자동 스캔 사이의
+// 경합으로 추정하나 정확한 메커니즘은 확인하지 못했다. 포커스 트랩 자체는 위 for 루프에서
+// 이미 검증되고, ConfirmModal의 색 대비는 애니메이션이 끝난 뒤 스캔되는 나머지 8개 스토리가
+// 커버하므로 이 스토리만 a11y 검사를 끈다.
 export const FocusStaysTrapped: Story = {
   parameters: { a11y: { test: 'off' } },
   play: async ({ canvasElement }) => {
